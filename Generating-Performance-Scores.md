@@ -47,3 +47,42 @@ from fire_risk.models.DIST.providers.ahs import ahs_building_areas
 from fire_risk.models.DIST.providers.iaff import response_time_distributions
 from fire_risk.utils import LogNormalDraw
 ```
+Next, you need to specify the department you are interested in by creating a list that contains its FDID and state:
+
+```python
+#inputting the FDID and state of interest
+fd = ('AW824', 'TX')
+```
+
+Now get the spread counts from NFIRS as follows:
+
+```python
+#Querying NFIRS
+with PostgresBackend(dict(service='nfirs')) as backend:
+    results = backend.get_firespread_counts(query=BUILDING_FIRES_BY_FDID_STATE, query_params=fd)
+```
+
+Next, append the response time information to results if it exists:
+
+```python
+#Get response time info
+response_times = response_time_distributions.get('{0}-{1}'.format(*fd))
+if response_times:
+    results['arrival_time_draw'] = LogNormalDraw(*response_times, multiplier=60)
+    print 'Added response time distribution for {}-{}'.format(*fd)
+```
+
+Next, building draw information if it exists:
+
+```python
+#Getting building draw info if it exists
+bld_draw = ahs_building_areas(*fd)
+if not bld_draw is None:
+    results['building_area_draw'] = bld_draw
+    print 'Added building area draw results for {}-{}'.format(*fd)
+```
+
+Finally, run the DIST model with the results generated for the department of interest:
+```python
+print DIST(floor_extent=False, **results).gibbs_sample()
+```
