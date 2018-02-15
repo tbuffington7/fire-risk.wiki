@@ -16,7 +16,9 @@ This will import the DIST model to your current script. Then it creates a DIST o
 
 # Calculating scores NFIRS data
 Running the DIST model with hard coded values is useful for testing the code or making plots, but generally, it is more useful to query actual department data from NFIRS. Before doing this, it is recommended that you ensure you are able to connect to the NFIRS database through the terminal by running the following command:
+```
 'psql -h firecares-restore.c3gxdjk57saa.us-east-1.rds.amazonaws.com -U [user_name] -d nfirs'
+```
 You will then be prompted to enter your password. If everything is configured properly, you will have access to the NFIRS database through the terminal. 
 
 Next, you will need to edit .pg_service.conf using your favorite text editor. If it does not exist,  go ahead and create the file. Add the following to .pg_service.conf:
