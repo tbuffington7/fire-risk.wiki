@@ -1,0 +1,6 @@
+'''python
+from fire_risk.models import DIST
+
+dist = DIST(floor_of_origin=34, beyond=12, object_of_origin=170, room_of_origin=190, building_of_origin=74, floor_extent=False)
+dist.gibbs_sample()
+'''
