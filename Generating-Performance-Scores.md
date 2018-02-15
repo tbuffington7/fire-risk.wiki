@@ -29,4 +29,19 @@ user=[user_name]
 dbname=nfirs
 password=[password]
 ```
+You are now ready to calculate performance scores using real NFIRS data. Let’s create a script for generating local scores at the root directory of fire-risk called localscores.py.
+First we will need to import the required modules. Obviously, we will need to import the DIST model and postgres for querying purposes. We will also need to import the query itself, which contains the lines of code that return the needed results from NFIRS. This is located in the fire_risk/backends/queries.py file and will be discussed in more detail later. Furthermore, for some communities, the performance score accounts for actual building area data and response time data specific to that community, which requires importing a building area module and a response time module to generate the same scores that are shown on the site.  The response time module also requires importing a log-normal draw module. The following lines of code show how to import all of the aforementioned required modules:
 
+```python
+#Importing the DIST model
+from fire_risk.models import DIST
+#Importing postgres
+from fire_risk.backends import PostgresBackend
+#Importing the query 
+from fire_risk.backends.queries import BUILDING_FIRES_BY_FDID_STATE
+#Importing building area data
+from fire_risk.models.DIST.providers.ahs import ahs_building_areas
+#Importing response time distributions
+from fire_risk.models.DIST.providers.iaff import response_time_distributions
+from fire_risk.utils import LogNormalDraw
+```
