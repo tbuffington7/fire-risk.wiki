@@ -90,7 +90,7 @@ By default, the aforementioned method will calculate scores for a department bas
 
 First, note that we included the query called "RESIDENTIAL_FIRES_BY_FDID_STATE." Let's take a look at what exactly is in this query by opening fire-risk/fire_risk/backends/queries.py. The query contains the following lines:
 
-```
+```python
 RESIDENTIAL_FIRES_BY_FDID_STATE = """
 SELECT fdid, fire_sprd, COUNT(*)
 FROM joint_buildingfires
@@ -147,7 +147,7 @@ This error can be easily fixed by changing the minimum required number of incide
 ```
 Remember to import your new query and then you can run your updated script, which will print the score for San Antonio based only on incidents from 2009:
 
-```
+```python
 #Importing the DIST model
 from fire_risk.models import DIST
 #Importing postgres
@@ -162,7 +162,7 @@ from fire_risk.models.DIST.providers.ahs import ahs_building_areas
 from fire_risk.models.DIST.providers.iaff import response_time_distributions
 from fire_risk.utils import LogNormalDraw
 
-#inputting the FDID and state of interest
+#inputting the FDID and state of interest (ex. San Antonio)
 fd = ['AW824', 'TX']
 
 #Querying NFIRS
