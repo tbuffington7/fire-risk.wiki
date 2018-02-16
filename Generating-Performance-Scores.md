@@ -127,7 +127,7 @@ ORDER BY fdid, fire_sprd;
 """
 ```
 
-Now, because this query has three placeholder strings, we must set "query_params" equal to a list of three strings:
+Add the above query to queries.py. Now, because this query has three placeholder strings, we must set "query_params" equal to a list of three strings:
 ```python
 #Querying NFIRS
 with PostgresBackend(dict(service='nfirs')) as backend:
@@ -145,6 +145,45 @@ This error can be easily fixed by changing the minimum required number of incide
 ```python
     minimum_number_of_records = 10
 ```
+Remember to import your new query and then you can run your updated script, which will print the score for San Antonio based only on incidents from 2009:
+
+```
+#Importing the DIST model
+from fire_risk.models import DIST
+#Importing postgres
+from fire_risk.backends import PostgresBackend
+#Importing the query 
+from fire_risk.backends.queries import RESIDENTIAL_FIRES_BY_FDID_STATE
+#Importing the new query
+from fire_risk.backends.queries import RESIDENTIAL_FIRES_BY_FDID_STATE_AND_YEAR
+#Importing building area data
+from fire_risk.models.DIST.providers.ahs import ahs_building_areas
+#Importing response time distributions
+from fire_risk.models.DIST.providers.iaff import response_time_distributions
+from fire_risk.utils import LogNormalDraw
+
+#inputting the FDID and state of interest
+fd = ['AW824', 'TX']
+
+#Querying NFIRS
+with PostgresBackend(dict(service='nfirs')) as backend:
+    results = backend.get_firespread_counts(query=RESIDENTIAL_FIRES_BY_FDID_STATE_AND_YEAR, query_params=fd+['2009'])
+    
+#Get response time info
+response_times = response_time_distributions.get('{0}-{1}'.format(*fd))
+if response_times:
+    results['arrival_time_draw'] = LogNormalDraw(*response_times, multiplier=60)
+    print 'Added response time distribution for {}-{}'.format(*fd)
+
+#Getting building draw info if it exists
+bld_draw = ahs_building_areas(*fd)
+if not bld_draw is None:
+    results['building_area_draw'] = bld_draw
+    print 'Added building area draw results for {}-{}'.format(*fd)
+
+print DIST(floor_extent=False, **results).gibbs_sample()
+```
+
 
 
 
