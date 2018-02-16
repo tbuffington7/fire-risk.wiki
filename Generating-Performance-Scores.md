@@ -62,7 +62,7 @@ with PostgresBackend(dict(service='nfirs')) as backend:
     results = backend.get_firespread_counts(query=RESIDENTIAL_FIRES_BY_FDID_STATE, query_params=fd)
 ```
 
-Next, append the response time information to results if it exists:
+Next, add the response time information to results if it exists:
 
 ```python
 #Get response time info
@@ -71,8 +71,7 @@ if response_times:
     results['arrival_time_draw'] = LogNormalDraw(*response_times, multiplier=60)
     print 'Added response time distribution for {}-{}'.format(*fd)
 ```
-
-Next, building draw information if it exists:
+...then building draw information if it exists:
 
 ```python
 #Getting building draw info if it exists
