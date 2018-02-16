@@ -184,7 +184,7 @@ if not bld_draw is None:
 print DIST(floor_extent=False, **results).gibbs_sample()
 ```
 
-
+In a similar fashion, custom queries can be created to conduct various other analyses of scores. 
 
 
 
