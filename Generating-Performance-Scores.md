@@ -14,7 +14,7 @@ dist.gibbs_sample()
 ```
 This will import the DIST model to your current script. Then it creates a DIST object called “dist” that holds the fire spread counts of the hypothetical department to be evaluated. It is worth noting that object of origin fires and room of origin fires combined into one bin, and setting floor_extent to false makes it so that the floor of origin and building of origin counts are combined into the same bin. The last line executes the gibbs_sample method, which returns the actual performance score. Keep in mind that the proportion of each spread category is what determines the scores, not the total number of fires.  
 
-# Calculating scores NFIRS data
+# Calculating scores with NFIRS data
 Running the DIST model with hardcoded values is useful for testing the code or making plots, but generally, it is more useful to query actual department data from NFIRS. Before doing this, it is recommended that you ensure you are able to connect to the NFIRS database through the terminal by running the following command:
 ```
 'psql -h firecares-restore.c3gxdjk57saa.us-east-1.rds.amazonaws.com -U [user_name] -d nfirs'
