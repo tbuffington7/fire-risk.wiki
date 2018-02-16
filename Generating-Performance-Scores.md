@@ -40,7 +40,7 @@ from fire_risk.models import DIST
 #Importing postgres
 from fire_risk.backends import PostgresBackend
 #Importing the query 
-from fire_risk.backends.queries import BUILDING_FIRES_BY_FDID_STATE
+from fire_risk.backends.queries import RESIDENTIAL_FIRES_BY_FDID_STATE
 #Importing building area data
 from fire_risk.models.DIST.providers.ahs import ahs_building_areas
 #Importing response time distributions
@@ -59,7 +59,7 @@ Now get the spread counts from NFIRS as follows:
 ```python
 #Querying NFIRS
 with PostgresBackend(dict(service='nfirs')) as backend:
-    results = backend.get_firespread_counts(query=BUILDING_FIRES_BY_FDID_STATE, query_params=fd)
+    results = backend.get_firespread_counts(query=RESIDENTIAL_FIRES_BY_FDID_STATE, query_params=fd)
 ```
 
 Next, append the response time information to results if it exists:
@@ -86,3 +86,68 @@ Finally, run the DIST model with the results generated for the department of int
 ```python
 print DIST(floor_extent=False, **results).gibbs_sample()
 ```
+# Calculating scores based on custom conditions
+By default, the aforementioned method will calculate scores for a department based on all available fire spread counts for that department. In some cases, it is desirable to calculate scores based only on fires that meet some user specified condition. For example, one may want to calculate the performance score for a department based only on fire incidents in the year 2009. Here we will show how to adapt the previous code to do this. 
+
+First, note that we included the query called "RESIDENTIAL_FIRES_BY_FDID_STATE." Let's take a look at what exactly is in this query by opening fire-risk/fire_risk/backends/queries.py. The query contains the following lines:
+
+```
+RESIDENTIAL_FIRES_BY_FDID_STATE = """
+SELECT fdid, fire_sprd, COUNT(*)
+FROM joint_buildingfires
+WHERE prop_use IN ('419','429','439','449','459','460','462','464','400')
+    AND fire_sprd IN ('1','2','3','4','5')
+    AND fdid=(%s) AND state=(%s)
+GROUP BY fdid, fire_sprd
+ORDER BY fdid, fire_sprd;
+"""
+```
+In this query, the SELECT line is where the user specifies which parameters will be returned from the database. In the above case, the fire spread and FDID will be returned from the query. Please refer to NFIRS Fire Data Analysis
+Guidelines and Issues (https://www.usfa.fema.gov/downloads/pdf/nfirs/nfirs_data_analysis_guidelines_issues.pdf) for a full listing of the other parameters that can be queried. The lines after the WHERE keyword establish the conditions that must be met for the queried fire incidents separated by the AND keyword. In the above query, the prop_use must be in the 400's series, which indicates residential dwellings (see NFIRS guidelines). The reported fire spread must be a reported fire spread for the incident (between 1-5, inclusive) and the fdid and state must match those specified by the user when the query is called. Recall when we generated the scores before, we did so with the following lines:
+
+```python
+#inputting the FDID and state of interest
+fd = ('AW824', 'TX')
+
+#Querying NFIRS
+with PostgresBackend(dict(service='nfirs')) as backend:
+    results = backend.get_firespread_counts(query=RESIDENTIAL_FIRES_BY_FDID_STATE, query_params=fd)
+```
+In those lines, we set "query_params" equal to a list of strings that correspond to the %s placeholders in the queries.py file. If we want to calculate scores based only on the year 2009, we can make a new query. NFIRS provides a full timestamp called "inc_date" in the format MMDDYYYY. If we are interested in just the year, we must use the extract method. The resulting query is shown below:
+
+```python
+RESIDENTIAL_FIRES_BY_FDID_STATE_AND_YEAR = """
+SELECT fdid, fire_sprd, COUNT(*)
+FROM joint_buildingfires
+WHERE prop_use IN ('419','429','439','449','459','460','462','464','400')
+    AND fire_sprd IN ('1','2','3','4','5')
+    AND fdid=(%s) AND state=(%s)
+    AND extract('year' from inc_date)=(%s)
+GROUP BY fdid, fire_sprd
+ORDER BY fdid, fire_sprd;
+"""
+```
+
+Now, because this query has three placeholder strings, we must set "query_params" equal to a list of three strings:
+```python
+#Querying NFIRS
+with PostgresBackend(dict(service='nfirs')) as backend:
+    results = backend.get_firespread_counts(query=RESIDENTIAL_FIRES_BY_FDID_STATE_AND_YEAR, query_params=fd+['2009'])
+```
+
+Note that making the original list "fd" contain three strings will cause errors in the lines pertaining to the building areas and response times. 
+
+Also, if your query returns relatively few fire incidents, you'll get the following error:
+```
+raise NotEnoughRecords
+```
+This error can be easily fixed by changing the minimum required number of incidents in fire-risk/fire_risk/models/DIST/DIST.py:
+
+```python
+    minimum_number_of_records = 10
+```
+
+
+
+
+
